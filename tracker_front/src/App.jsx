@@ -1,32 +1,36 @@
 import './style/style.css'
 import { useState, useEffect,useRef } from 'react'
 function App() {
-  const date = new Date();
-  const today = date.toLocaleDateString('uk-UA', {
+  const [currentAddedColor, setCurrentAddedColor] = useState('blue');
+  const [selectedActivity,setSelectedActivity] = useState('sport');
+  const [activeBtn,setActiveBtn] = useState('day');
+
+
+  const [currentDate, setCurrentDate] = useState(new Date());
+  const today = currentDate.toLocaleDateString('uk-UA', {
     day: 'numeric',
     month: 'long',
   });
-  const year = date.getFullYear();
-  const month = date.getMonth();
-  const [currentAddedColor, setCurrentAddedColor] = useState('blue');
-  const [currentDate, setCurrentDate] = useState();
-  const [selectedActivity,setSelectedActivity] = useState('sport');
-  const [activeBtn,setActiveBtn] = useState('day');
+  const dd = String(currentDate.getDate()).padStart(2, '0');
+  const mm = String(currentDate.getMonth() + 1).padStart(2, '0');
+  const yyyy = currentDate.getFullYear();
+  const formattedDate = `${yyyy}-${mm}-${dd}`;
+
   const btns = [
     {
       label:'день',
       value:'day',
-      id:1
+      id:1,
     },
     {
       label:'тиждень',
       value:'week',
-      id:2
+      id:2,
     },
     {
       label:'місяць',
       value:'month',
-      id:3
+      id:3,
     },
   ]
   const [cards, setCards] = useState([
@@ -34,24 +38,28 @@ function App() {
       id:1,
       title:'sport',
       time:120,
-      color:'blue'
+      color:'blue',
+      date:formattedDate
     },
     {
       id:2,
       title:'programming',
       time:60,
-      color:'green'
+      color:'green',
+      date:formattedDate
     }
   ])
   const [timeInput,setTimeInput] = useState('');
 
 
   function addActivity(newActivity) {
-    const doesExist = cards.some((act_card) => act_card.title == newActivity.title)
+    if(newActivity.time <= 0 || isNaN(newActivity.time)) return
+    else {
+    const doesExist = cards.some((act_card) => act_card.title == newActivity.title && act_card.date === newActivity.date )
     if(doesExist) {
       setCards((prev) =>
         prev.map(item => {
-          if(item.title == newActivity.title) {
+          if(item.title == newActivity.title && item.date === newActivity.date) {
             return {...item, time: item.time + newActivity.time}
           }
           return item;
@@ -61,14 +69,6 @@ function App() {
     } else {
       setCards(prev => [...prev, newActivity])
     }
-  }
-
-  function changeCurrentDate(newDate) {
-    if(newDate === currentDate){} 
-
-    else {
-      setCurrentDate(newDate);
-      setActiveBtn(newDate)
     }
   }
 
@@ -100,7 +100,7 @@ function App() {
                   className={activeBtn == btn.value ? 'changeDayBtn active': 'changeDayBtn'}
                   value = {btn.value}
                   key={btn.id}
-                  onClick={()=>changeCurrentDate(btn.value)}
+                  onClick={()=>setActiveBtn(btn.value)}
                   >
                   {btn.label}
                   </button>
@@ -123,10 +123,11 @@ function App() {
                     id:cards.at(-1).id+1,
                     title:selectedActivity,
                     time:parseInt(timeInput,10),
-                    color:currentAddedColor
+                    color:currentAddedColor,
+                    date:formattedDate
                   })}
                   >Додати</button>
-                  <input type='text' id='addNewTime' placeholder='Час' onChange={(e) =>setTimeInput(e.target.value)} />{timeInput}
+                  <input type='text' id='addNewTime' placeholder='Час' onChange={(e) =>setTimeInput(e.target.value)} />
               </div>
                 {cards.map((card) => (
               <div className="activityCard" key={card.id}>
