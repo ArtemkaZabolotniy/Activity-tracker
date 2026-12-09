@@ -1,7 +1,7 @@
 import './style/style.css'
 import { useState, useEffect,useRef } from 'react'
 import {format,addDays,addWeeks,addMonths,parseISO,isSameDay,isSameMonth,startOfWeek,endOfWeek,isWithinInterval, startOfQuarter, endOfMinute, previousMonday, isThisWeek, isSameYear
-} from 'date-fns'
+,isSameWeek} from 'date-fns'
 import { uk } from 'date-fns/locale'
 
 
@@ -75,14 +75,11 @@ function App() {
   }
 
   const visibleCards = cards.filter(card => {
-    if(activeBtn == 'day') return isSameDay(card.date, currentDate)
+    if(activeBtn == 'day') return isSameDay(parseISO(card.date), currentDate)
     if(activeBtn == 'week') {
-      return isWithinInterval(card.date, {
-        start:startOfWeek(currentDate,{weekStartsOn:1}),
-        end:endOfWeek(currentDate,{weekStartsOn:1})
-      })
+      return isSameWeek(parseISO(card.date), currentDate,{weekStartsOn:1})
     }
-    return isSameYear(card.date, currentDate)
+    return isSameMonth(parseISO(card.date), currentDate)
   })
 
   function addActivity(newActivity) {
@@ -116,7 +113,7 @@ function App() {
           <div id="dashboardManagement">
             <div id="currentDate">
               <img src="../assets/arrow_left.svg" alt="" onClick={()=>dateShift(-1)} />
-              <span id='date'>Активність за {today}</span> 
+              <span id='date'>Активність за {getHeaderDate()}</span> 
               <img src="../assets/arrow_right.svg" alt="" onClick={()=>dateShift(1)}/>
             </div>
           </div>
