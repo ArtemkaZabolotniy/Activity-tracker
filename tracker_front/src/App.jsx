@@ -1,20 +1,21 @@
 import './style/style.css'
 import { useState, useEffect,useRef } from 'react'
+import {format,addDays,addWeeks,addMonths,parseISO,isSameDay,isSameMonth,startOfWeek,endOfWeek,isWithinInterval, startOfQuarter, endOfMinute, previousMonday, isThisWeek, isSameYear
+} from 'date-fns'
+import { uk } from 'date-fns/locale'
+
+
 function App() {
   const [currentAddedColor, setCurrentAddedColor] = useState('blue');
   const [selectedActivity,setSelectedActivity] = useState('sport');
   const [activeBtn,setActiveBtn] = useState('day');
 
-
   const [currentDate, setCurrentDate] = useState(new Date());
+  const formattedDate = format(currentDate, 'yyyy-MM-dd');
   const today = currentDate.toLocaleDateString('uk-UA', {
     day: 'numeric',
     month: 'long',
   });
-  const dd = String(currentDate.getDate()).padStart(2, '0');
-  const mm = String(currentDate.getMonth() + 1).padStart(2, '0');
-  const yyyy = currentDate.getFullYear();
-  const formattedDate = `${yyyy}-${mm}-${dd}`;
 
   const btns = [
     {
@@ -51,6 +52,38 @@ function App() {
   ])
   const [timeInput,setTimeInput] = useState('');
 
+  function getHeaderDate() {
+    if(activeBtn == 'day') {
+      return format(currentDate, 'd MMMM',{locale: uk})
+    }
+    if(activeBtn =='week') {
+      const start = startOfWeek(currentDate,{weekStartsOn:1})
+      const end = endOfWeek(currentDate,{weekStartsOn:1})
+      return `${format(start,'d MMM',{locale: uk})} - ${format(end,'d MMM',{locale: uk})}`
+    }
+    else return format(currentDate,'LLLL yyyy',{locale:uk})
+  }
+
+  function dateShift(step) {
+    if(activeBtn == 'day') {
+      setCurrentDate(prev => addDays(prev,step))
+    } else if(activeBtn == 'week') {
+      setCurrentDate(prev => addWeeks(prev,step))
+    } else {
+      setCurrentDate(prev => addMonths(prev, step))
+    }
+  }
+
+  const visibleCards = cards.filter(card => {
+    if(activeBtn == 'day') return isSameDay(card.date, currentDate)
+    if(activeBtn == 'week') {
+      return isWithinInterval(card.date, {
+        start:startOfWeek(currentDate,{weekStartsOn:1}),
+        end:endOfWeek(currentDate,{weekStartsOn:1})
+      })
+    }
+    return isSameYear(card.date, currentDate)
+  })
 
   function addActivity(newActivity) {
     if(newActivity.time <= 0 || isNaN(newActivity.time)) return
@@ -82,9 +115,9 @@ function App() {
         <div id="content">
           <div id="dashboardManagement">
             <div id="currentDate">
-              <img src="../assets/arrow_left.svg" alt="" />
+              <img src="../assets/arrow_left.svg" alt="" onClick={()=>dateShift(-1)} />
               <span id='date'>Активність за {today}</span> 
-              <img src="../assets/arrow_right.svg" alt="" />
+              <img src="../assets/arrow_right.svg" alt="" onClick={()=>dateShift(1)}/>
             </div>
           </div>
           <div id="cards">
@@ -129,7 +162,7 @@ function App() {
                   >Додати</button>
                   <input type='text' id='addNewTime' placeholder='Час' onChange={(e) =>setTimeInput(e.target.value)} />
               </div>
-                {cards.map((card) => (
+                {visibleCards.map((card) => (
               <div className="activityCard" key={card.id}>
                 <div id="activities">
                   <div id="activityName">
