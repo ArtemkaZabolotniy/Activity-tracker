@@ -8,9 +8,9 @@ function App() {
   });
   const year = date.getFullYear();
   const month = date.getMonth();
-
+  const [currentAddedColor, setCurrentAddedColor] = useState('blue');
   const [currentDate, setCurrentDate] = useState();
-  const [selectedActivity,setSelectedActivity] = useState();
+  const [selectedActivity,setSelectedActivity] = useState('sport');
   const [activeBtn,setActiveBtn] = useState('day');
   const btns = [
     {
@@ -32,28 +32,35 @@ function App() {
   const [cards, setCards] = useState([
     {
       id:1,
-      title:'Спорт',
+      title:'sport',
       time:120,
       color:'blue'
     },
     {
       id:2,
-      title:'Програмування',
+      title:'programming',
       time:60,
       color:'green'
-    },
-    {
-      id:3,
-      title:'Книжки',
-      time:30,
-      color:'#BA9BFA'
-    },
+    }
   ])
   const [timeInput,setTimeInput] = useState('');
 
 
   function addActivity(newActivity) {
-    setCards(prev => [...prev,newActivity]);
+    const doesExist = cards.some((act_card) => act_card.title == newActivity.title)
+    if(doesExist) {
+      setCards((prev) =>
+        prev.map(item => {
+          if(item.title == newActivity.title) {
+            return {...item, time: item.time + newActivity.time}
+          }
+          return item;
+        }
+      )
+      )
+    } else {
+      setCards(prev => [...prev, newActivity])
+    }
   }
 
   function changeCurrentDate(newDate) {
@@ -63,6 +70,11 @@ function App() {
       setCurrentDate(newDate);
       setActiveBtn(newDate)
     }
+  }
+
+  function setDatas(act,col) {
+      setSelectedActivity(act);
+      setCurrentAddedColor(col);
   }
   return (
     <>
@@ -99,18 +111,19 @@ function App() {
               <div id="selectActivity">
                   <select id="activity" name="activity"
                   value = {selectedActivity}
-                  onChange={(e) => setSelectedActivity(e.target.value)}
+                  onChange={(e) => setDatas(e.target.value, e.target.selectedOptions[0].dataset.color)}
                   >
                     <option value ='' disabled>Виберіть активність</option>
-                    <option value="sport">Спорт</option>
-                    <option value="book">Книжки</option>
-                    <option value="programming">Програмування</option>
+                    <option value="sport" data-color='blue'>Спорт</option>
+                    <option value="book" data-color='#BA9BFA'>Книжки</option>
+                    <option value="programming" data-color='green'>Програмування</option>
                   </select>
                   <button id='addNewActivity' 
                   onClick={() => addActivity({
                     id:cards.at(-1).id+1,
                     title:selectedActivity,
-                    time:timeInput
+                    time:parseInt(timeInput,10),
+                    color:currentAddedColor
                   })}
                   >Додати</button>
                   <input type='text' id='addNewTime' placeholder='Час' onChange={(e) =>setTimeInput(e.target.value)} />{timeInput}
