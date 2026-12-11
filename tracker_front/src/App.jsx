@@ -106,6 +106,16 @@ function App() {
       setSelectedActivity(act);
       setCurrentAddedColor(col);
   }
+
+  const grouped = {};
+  for(const card of visibleCards) {
+    if(grouped[card.title]) {
+      grouped[card.title].time += card.time
+    } else {
+      grouped[card.title] = {...card}
+    }
+  }
+  const displayCards = Object.values(grouped)
   return (
     <>
       <div id='main'>
@@ -159,8 +169,8 @@ function App() {
                   >Додати</button>
                   <input type='text' id='addNewTime' placeholder='Час' onChange={(e) =>setTimeInput(e.target.value)} />
               </div>
-                {visibleCards.map((card) => (
-              <div className="activityCard" key={card.id}>
+                {displayCards.map((card) => (
+              <div className="activityCard" key={card.title}>
                 <div id="activities">
                   <div id="activityName">
                     <ul>
