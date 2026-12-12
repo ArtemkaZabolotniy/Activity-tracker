@@ -3,6 +3,7 @@ import { useState, useEffect,useRef } from 'react'
 import {format,addDays,addWeeks,addMonths,parseISO,isSameDay,isSameMonth,startOfWeek,endOfWeek,isWithinInterval, startOfQuarter, endOfMinute, previousMonday, isThisWeek, isSameYear
 ,isSameWeek} from 'date-fns'
 import { uk } from 'date-fns/locale'
+import { PieChart, Pie, Tooltip, ResponsiveContainer } from 'recharts'
 
 
 function App() {
@@ -115,7 +116,13 @@ function App() {
       grouped[card.title] = {...card}
     }
   }
+
   const displayCards = Object.values(grouped)
+
+  const chartData = displayCards.map(card =>({
+    ...card,
+    fill:card.color
+  }))
   return (
     <>
       <div id='main'>
@@ -146,6 +153,31 @@ function App() {
                   </button>
                 ))}
               </div>
+                <div id="diagram">
+                  {chartData.length === 0 ? (
+                    <p style={{ color: 'white', fontSize: 26, textAlign: 'center' }}>
+                      За цей період активностей немає
+                    </p>
+                  ) : (
+                    <div style={{ width: '100%', height: 300 }}>
+                      <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                          <Pie
+                            data={chartData}
+                            dataKey="time"
+                            nameKey="title"
+                            cx="50%"
+                            cy="50%"
+                            innerRadius={60}
+                            outerRadius={100}
+                            paddingAngle={4}
+                          />
+                          <Tooltip formatter={(value) => `${value} хв`} />
+                        </PieChart>
+                      </ResponsiveContainer>
+                    </div>
+                  )}
+                </div>
             </div>
             <div className='card'>
               <div id="selectActivity">

@@ -149,3 +149,11 @@ hr {
 #activities {
     align-items: center;
 }
+#diagram {
+    margin-top: 30px;
+    width: 100%;
+}
+
+.recharts-wrapper *:focus {
+    outline: none;
+}
