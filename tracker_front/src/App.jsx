@@ -3,7 +3,7 @@ import { useState, useEffect,useRef } from 'react'
 import {format,addDays,addWeeks,addMonths,parseISO,isSameDay,isSameMonth,startOfWeek,endOfWeek,isWithinInterval, startOfQuarter, endOfMinute, previousMonday, isThisWeek, isSameYear
 ,isSameWeek} from 'date-fns'
 import { uk } from 'date-fns/locale'
-import { PieChart, Pie, Tooltip, ResponsiveContainer } from 'recharts'
+import { PieChart, Pie, Tooltip, ResponsiveContainer, Legend } from 'recharts'
 
 
 function App() {
@@ -168,10 +168,12 @@ function App() {
                             nameKey="title"
                             cx="50%"
                             cy="50%"
+
                             innerRadius={60}
                             outerRadius={100}
                             paddingAngle={4}
                           />
+                          <Legend/>
                           <Tooltip formatter={(value) => `${value} хв`} />
                         </PieChart>
                       </ResponsiveContainer>
