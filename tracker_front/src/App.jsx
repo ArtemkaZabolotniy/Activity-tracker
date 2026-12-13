@@ -173,7 +173,11 @@ function App() {
                             outerRadius={100}
                             paddingAngle={4}
                           />
-                          <Legend/>
+                          <Legend
+                          formatter={(value) => 
+                            <span style={{color:'white'}}>{value}</span>
+                          }
+                          />
                           <Tooltip formatter={(value) => `${value} хв`} />
                         </PieChart>
                       </ResponsiveContainer>
