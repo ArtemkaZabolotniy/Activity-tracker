@@ -35,24 +35,23 @@ function App() {
       id:3,
     },
   ]
-  const [cards, setCards] = useState([
-    {
-      id:1,
-      title:'sport',
-      time:120,
-      color:'blue',
-      date:formattedDate
-    },
-    {
-      id:2,
-      title:'programming',
-      time:60,
-      color:'green',
-      date:formattedDate
-    }
-  ])
+  const [cards, setCards] = useState([])
   const [timeInput,setTimeInput] = useState('');
-
+  useEffect(() => {
+    async function loadActivities() {
+      try {
+        const res = await fetch('http://localhost:5000/activities');
+        const data = await res.json();
+        setCards(data)
+        if(!res) {
+          throw new Error('cannot load data')
+        }
+      } catch(error) {
+        console.log(error)
+      }
+    }
+    loadActivities();
+  },[])
   function getHeaderDate() {
     if(activeBtn == 'day') {
       return format(currentDate, 'd MMMM',{locale: uk})
@@ -83,23 +82,27 @@ function App() {
     return isSameMonth(parseISO(card.date), currentDate)
   })
 
-  function addActivity(newActivity) {
-    if(newActivity.time <= 0 || isNaN(newActivity.time)) return
-    else {
-    const doesExist = cards.some((act_card) => act_card.title == newActivity.title && act_card.date === newActivity.date )
-    if(doesExist) {
-      setCards((prev) =>
-        prev.map(item => {
-          if(item.title == newActivity.title && item.date === newActivity.date) {
-            return {...item, time: item.time + newActivity.time}
-          }
-          return item;
+  async function addActivity(newActivity) {
+    try {
+      const res = await fetch('http://localhost:5000/activities', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(newActivity)
+      });
+
+      if(!res.ok) {
+        throw new Error('Cant get data from the server')
+      }
+      const savedActivity = await res.json();
+      setCards(prev => {
+        const exist = prev.some(item => item.id == savedActivity.id)
+        if(exist) {
+          return prev.map(act => act.id === savedActivity.id ? savedActivity : act)
         }
-      )
-      )
-    } else {
-      setCards(prev => [...prev, newActivity])
-    }
+        return [...prev, savedActivity]
+    })
+    } catch(error) {
+      console.error();
     }
   }
 
@@ -198,7 +201,6 @@ function App() {
                   </select>
                   <button id='addNewActivity' 
                   onClick={() => addActivity({
-                    id:cards.at(-1).id+1,
                     title:selectedActivity,
                     time:parseInt(timeInput,10),
                     color:currentAddedColor,
